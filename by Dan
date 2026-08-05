@@ -1,0 +1,119 @@
+-- ==========================================
+-- 🔑 DAN HUB : KEY SYSTEM & LOADER 🔑
+-- ==========================================
+
+local CoreGui = game:GetService("CoreGui")
+
+-- ลบหน้าต่างคีย์เก่าออกถ้ารันซ้ำ
+if CoreGui:FindFirstChild("DanHubKeySystem") then
+    CoreGui.DanHubKeySystem:Destroy()
+end
+
+-- 🔐 ตั้งค่าคีย์ของคุณตรงนี้
+local CorrectKey = "danhub"
+
+-- ==========================================
+-- 🔽 เอาสคริปต์ตัวเต็มมาวางในนี้ (สามารถกดพับ/ย่อโค้ดตรงนี้ได้เลย) 🔽
+-- ==========================================
+local function RunMainScript()
+    
+    -- =================== วางสคริปต์ตัวเต็มด้านล่างนี้ ===================
+    print("รหัสถูกต้อง! กำลังโหลด Dan Hub...")
+    
+    -- ตัวอย่างการแจ้งเตือนเมื่อคีย์ถูก (ลบและใส่สคริปต์ของคุณแทนได้เลย)
+    game.StarterGui:SetCore("SendNotification", {
+        Title = "🛡️ DAN HUB",
+        Text = "ยืนยันคีย์สำเร็จ! ยินดีต้อนรับ",
+        Duration = 3
+    })
+    
+    -- (เอาสคริปต์ Dan Hub UI แบบลอยที่คุณมี มาวางทับตรงนี้ได้เลยครับ)
+    
+    -- =================== สิ้นสุดสคริปต์ตัวเต็ม ===================
+
+end
+-- ==========================================
+-- 🔼 สิ้นสุดการซ่อนสคริปต์ 🔼
+-- ==========================================
+
+
+-- ==========================================
+-- 🎨 สร้าง UI ระบบใส่คีย์ (Key System)
+-- ==========================================
+local ScreenGui = Instance.new("ScreenGui")
+ScreenGui.Name = "DanHubKeySystem"
+ScreenGui.Parent = CoreGui
+
+local KeyFrame = Instance.new("Frame")
+KeyFrame.Size = UDim2.new(0, 300, 0, 150)
+KeyFrame.Position = UDim2.new(0.5, -150, 0.5, -75)
+KeyFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
+KeyFrame.BorderSizePixel = 0
+KeyFrame.Parent = ScreenGui
+KeyFrame.Active = true
+KeyFrame.Draggable = true -- ลากหน้าต่างใส่คีย์ได้
+
+local UICorner = Instance.new("UICorner")
+UICorner.CornerRadius = UDim.new(0, 10)
+UICorner.Parent = KeyFrame
+
+local Title = Instance.new("TextLabel")
+Title.Size = UDim2.new(1, 0, 0, 40)
+Title.BackgroundTransparency = 1
+Title.Text = "🛡️ DAN HUB | ล็อกอิน"
+Title.TextColor3 = Color3.fromRGB(255, 255, 255)
+Title.TextSize = 18
+Title.Font = Enum.Font.GothamBold
+Title.Parent = KeyFrame
+
+local KeyInput = Instance.new("TextBox")
+KeyInput.Size = UDim2.new(0.9, 0, 0, 35)
+KeyInput.Position = UDim2.new(0.05, 0, 0, 50)
+KeyInput.BackgroundColor3 = Color3.fromRGB(40, 40, 45)
+KeyInput.TextColor3 = Color3.fromRGB(255, 255, 255)
+KeyInput.PlaceholderText = "ใส่ Key ตรงนี้..."
+KeyInput.Text = ""
+KeyInput.Font = Enum.Font.Gotham
+KeyInput.TextSize = 14
+KeyInput.Parent = KeyFrame
+
+local InputCorner = Instance.new("UICorner")
+InputCorner.CornerRadius = UDim.new(0, 5)
+InputCorner.Parent = KeyInput
+
+local SubmitBtn = Instance.new("TextButton")
+SubmitBtn.Size = UDim2.new(0.9, 0, 0, 35)
+SubmitBtn.Position = UDim2.new(0.05, 0, 0, 95)
+SubmitBtn.BackgroundColor3 = Color3.fromRGB(0, 123, 255)
+SubmitBtn.TextColor3 = Color3.fromRGB(255, 255, 255)
+SubmitBtn.Text = "🔓 ยืนยัน Key"
+SubmitBtn.Font = Enum.Font.GothamBold
+SubmitBtn.TextSize = 14
+SubmitBtn.Parent = KeyFrame
+
+local BtnCorner = Instance.new("UICorner")
+BtnCorner.CornerRadius = UDim.new(0, 5)
+BtnCorner.Parent = SubmitBtn
+
+-- ==========================================
+-- ⚙️ ระบบเช็คคีย์
+-- ==========================================
+SubmitBtn.MouseButton1Click:Connect(function()
+    if KeyInput.Text == CorrectKey then
+        SubmitBtn.Text = "✅ ถูกต้อง!"
+        SubmitBtn.BackgroundColor3 = Color3.fromRGB(40, 167, 69)
+        task.wait(0.5)
+        
+        -- ปิดหน้าต่างใส่คีย์
+        ScreenGui:Destroy()
+        
+        -- เรียกใช้งานสคริปต์ตัวเต็มที่ซ่อนไว้
+        RunMainScript()
+    else
+        SubmitBtn.Text = "❌ Key ไม่ถูกต้อง!"
+        SubmitBtn.BackgroundColor3 = Color3.fromRGB(220, 53, 69)
+        task.wait(1)
+        SubmitBtn.Text = "🔓 ยืนยัน Key"
+        SubmitBtn.BackgroundColor3 = Color3.fromRGB(0, 123, 255)
+    end
+end)
