@@ -9,94 +9,91 @@ if CoreGui:FindFirstChild("DanHubKeySystem") then
     CoreGui.DanHubKeySystem:Destroy()
 end
 
--- 🔐 ตั้งค่าคีย์ของคุณตรงนี้
+-- 🔐 ตั้งค่าคีย์
 local CorrectKey = "danhub"
 
 -- ==========================================
--- 🔽 สคริปต์หลัก (จะทำงานเมื่อใส่คีย์ถูกต้อง)
+-- 🔽 สคริปต์หลัก (ทำงานเมื่อใส่คีย์ถูกต้อง)
 -- ==========================================
 local function RunMainScript()
     print("รหัสถูกต้อง! กำลังโหลด Dan Hub...")
     
-    -- แจ้งเตือนเมื่อคีย์ถูกต้อง
-    pcall(function()
-        game:GetService("StarterGui"):SetCore("SendNotification", {
-            Title = "🛡️ DAN HUB",
-            Text = "ยืนยันคีย์สำเร็จ! ยินดีต้อนรับ",
-            Duration = 3
-        })
-    end)
+    -- โหลด UI Library (ใช้ Fluent UI เพื่อความเสถียร ไม่หลุด nil)
+    local Fluent = loadstring(game:HttpGet("https://github.com/dawid-scripts/Fluent/releases/latest/download/main.lua"))()
     
-    -- โหลด Rayfield UI Library (ใช้ Raw Link ป้องกันปัญหา nil)
-    local Success, Rayfield = pcall(function()
-        return loadstring(game:HttpGet('https://raw.githubusercontent.com/UI-Libraries/Rayfield/main/source.lua'))()
-    end)
+    local Window = Fluent:CreateWindow({
+        Title = "Dan Hub",
+        SubTitle = "by Dan",
+        TabWidth = 160,
+        Size = UDim2.fromOffset(580, 460),
+        Acrylic = true,
+        Theme = "Dark"
+    })
 
-    if not Success or not Rayfield then
-        warn("ไม่สามารถโหลด Rayfield UI ได้")
-        return
-    end
+    local Tabs = {
+        Main = Window:AddTab({ Title = "Main Features", Icon = "" })
+    }
 
     local Players = game:GetService("Players")
-    local Workspace = game:GetService("Workspace")
     local player = Players.LocalPlayer
-    local char = player.Character or player.CharacterAdded:Wait()
-    local humanoid = char:WaitForChild("Humanoid")
 
-    -- สร้างหน้าต่าง UI
-    local Window = Rayfield:CreateWindow({
-        Name = "Dan Hub",
-        LoadingTitle = "Rayfield Interface",
-        LoadingSubtitle = "by Dan",
-        ConfigurationSaving = {Enabled = false}
-    })
-
-    -- Tabs
-    local MainTab = Window:CreateTab("Main Features", 4483362458)
-
-    -- ===== Main Features =====
-    MainTab:CreateSlider({
-        Name = "WalkSpeed",
-        Range = {16, 500},
-        Increment = 1,
-        CurrentValue = 16,
-        Callback = function(v)
-            if char:FindFirstChild("Humanoid") then
-                char.Humanoid.WalkSpeed = v
+    -- WalkSpeed Slider
+    Tabs.Main:AddSlider("WalkSpeed", {
+        Title = "WalkSpeed",
+        Min = 16,
+        Max = 500,
+        Default = 16,
+        Rounding = 1,
+        Callback = function(Value)
+            if player.Character and player.Character:FindFirstChild("Humanoid") then
+                player.Character.Humanoid.WalkSpeed = Value
             end
         end
     })
 
-    MainTab:CreateSlider({
-        Name = "JumpPower",
-        Range = {50, 500},
-        Increment = 1,
-        CurrentValue = 50,
-        Callback = function(v)
-            if char:FindFirstChild("Humanoid") then
-                char.Humanoid.JumpPower = v
+    -- JumpPower Slider
+    Tabs.Main:AddSlider("JumpPower", {
+        Title = "JumpPower",
+        Min = 50,
+        Max = 500,
+        Default = 50,
+        Rounding = 1,
+        Callback = function(Value)
+            if player.Character and player.Character:FindFirstChild("Humanoid") then
+                player.Character.Humanoid.JumpPower = Value
             end
         end
     })
 
-    MainTab:CreateButton({
-        Name = "Nuke (Client Side)",
+    -- Nuke Button
+    Tabs.Main:AddButton({
+        Title = "Nuke (Client Side)",
         Callback = function()
-            local hrp = char:FindFirstChild("HumanoidRootPart")
-            if hrp then
+            if player.Character and player.Character:FindFirstChild("HumanoidRootPart") then
                 local e = Instance.new("Explosion")
-                e.Position = hrp.Position
+                e.Position = player.Character.HumanoidRootPart.Position
                 e.BlastRadius = 500
                 e.BlastPressure = 1e6
-                e.Parent = Workspace
-                Rayfield:Notify({Title = "Nuke", Content = "Nuke deployed!", Duration = 3})
+                e.Parent = workspace
+                
+                Fluent:Notify({
+                    Title = "Nuke",
+                    Content = "Nuke deployed!",
+                    Duration = 3
+                })
             end
         end
+    })
+    
+    Fluent:Notify({
+        Title = "🛡️ DAN HUB",
+        Content = "ยืนยันคีย์สำเร็จ! ยินดีต้อนรับ",
+        Duration = 5
     })
 end
 
 -- ==========================================
--- 🎨 สร้าง UI ระบบใส่คีย์ (Key System)
+-- 🎨 UI ระบบใส่คีย์ (Key System)
 -- ==========================================
 local ScreenGui = Instance.new("ScreenGui")
 ScreenGui.Name = "DanHubKeySystem"
