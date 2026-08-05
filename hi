@@ -13,29 +13,87 @@ end
 local CorrectKey = "danhub"
 
 -- ==========================================
--- 🔽 เอาสคริปต์ตัวเต็มมาวางในนี้ (สามารถกดพับ/ย่อโค้ดตรงนี้ได้เลย) 🔽
+-- 🔽 สคริปต์หลัก (จะทำงานเมื่อใส่คีย์ถูกต้อง)
 -- ==========================================
 local function RunMainScript()
-    
-    -- =================== วางสคริปต์ตัวเต็มด้านล่างนี้ ===================
     print("รหัสถูกต้อง! กำลังโหลด Dan Hub...")
     
-    -- ตัวอย่างการแจ้งเตือนเมื่อคีย์ถูก (ลบและใส่สคริปต์ของคุณแทนได้เลย)
-    game.StarterGui:SetCore("SendNotification", {
-        Title = "🛡️ DAN HUB",
-        Text = "ยืนยันคีย์สำเร็จ! ยินดีต้อนรับ",
-        Duration = 3
+    -- แจ้งเตือนเมื่อคีย์ถูกต้อง
+    pcall(function()
+        game:GetService("StarterGui"):SetCore("SendNotification", {
+            Title = "🛡️ DAN HUB",
+            Text = "ยืนยันคีย์สำเร็จ! ยินดีต้อนรับ",
+            Duration = 3
+        })
+    end)
+    
+    -- โหลด Rayfield UI Library (ใช้ Raw Link ป้องกันปัญหา nil)
+    local Success, Rayfield = pcall(function()
+        return loadstring(game:HttpGet('https://raw.githubusercontent.com/UI-Libraries/Rayfield/main/source.lua'))()
+    end)
+
+    if not Success or not Rayfield then
+        warn("ไม่สามารถโหลด Rayfield UI ได้")
+        return
+    end
+
+    local Players = game:GetService("Players")
+    local Workspace = game:GetService("Workspace")
+    local player = Players.LocalPlayer
+    local char = player.Character or player.CharacterAdded:Wait()
+    local humanoid = char:WaitForChild("Humanoid")
+
+    -- สร้างหน้าต่าง UI
+    local Window = Rayfield:CreateWindow({
+        Name = "Dan Hub",
+        LoadingTitle = "Rayfield Interface",
+        LoadingSubtitle = "by Dan",
+        ConfigurationSaving = {Enabled = false}
     })
-    
-    -- (เอาสคริปต์ Dan Hub UI แบบลอยที่คุณมี มาวางทับตรงนี้ได้เลยครับ)
-    
-    -- =================== สิ้นสุดสคริปต์ตัวเต็ม ===================
 
+    -- Tabs
+    local MainTab = Window:CreateTab("Main Features", 4483362458)
+
+    -- ===== Main Features =====
+    MainTab:CreateSlider({
+        Name = "WalkSpeed",
+        Range = {16, 500},
+        Increment = 1,
+        CurrentValue = 16,
+        Callback = function(v)
+            if char:FindFirstChild("Humanoid") then
+                char.Humanoid.WalkSpeed = v
+            end
+        end
+    })
+
+    MainTab:CreateSlider({
+        Name = "JumpPower",
+        Range = {50, 500},
+        Increment = 1,
+        CurrentValue = 50,
+        Callback = function(v)
+            if char:FindFirstChild("Humanoid") then
+                char.Humanoid.JumpPower = v
+            end
+        end
+    })
+
+    MainTab:CreateButton({
+        Name = "Nuke (Client Side)",
+        Callback = function()
+            local hrp = char:FindFirstChild("HumanoidRootPart")
+            if hrp then
+                local e = Instance.new("Explosion")
+                e.Position = hrp.Position
+                e.BlastRadius = 500
+                e.BlastPressure = 1e6
+                e.Parent = Workspace
+                Rayfield:Notify({Title = "Nuke", Content = "Nuke deployed!", Duration = 3})
+            end
+        end
+    })
 end
--- ==========================================
--- 🔼 สิ้นสุดการซ่อนสคริปต์ 🔼
--- ==========================================
-
 
 -- ==========================================
 -- 🎨 สร้าง UI ระบบใส่คีย์ (Key System)
@@ -51,7 +109,7 @@ KeyFrame.BackgroundColor3 = Color3.fromRGB(20, 20, 25)
 KeyFrame.BorderSizePixel = 0
 KeyFrame.Parent = ScreenGui
 KeyFrame.Active = true
-KeyFrame.Draggable = true -- ลากหน้าต่างใส่คีย์ได้
+KeyFrame.Draggable = true
 
 local UICorner = Instance.new("UICorner")
 UICorner.CornerRadius = UDim.new(0, 10)
@@ -104,10 +162,7 @@ SubmitBtn.MouseButton1Click:Connect(function()
         SubmitBtn.BackgroundColor3 = Color3.fromRGB(40, 167, 69)
         task.wait(0.5)
         
-        -- ปิดหน้าต่างใส่คีย์
         ScreenGui:Destroy()
-        
-        -- เรียกใช้งานสคริปต์ตัวเต็มที่ซ่อนไว้
         RunMainScript()
     else
         SubmitBtn.Text = "❌ Key ไม่ถูกต้อง!"
@@ -115,48 +170,5 @@ SubmitBtn.MouseButton1Click:Connect(function()
         task.wait(1)
         SubmitBtn.Text = "🔓 ยืนยัน Key"
         SubmitBtn.BackgroundColor3 = Color3.fromRGB(0, 123, 255)
-    end
-end
-
---[[
-	WARNING: Heads up! This script has not been verified by ScriptBlox. Use at your own risk!
-]]
--- Rayfield 2026 Hub Compact
-local Rayfield = loadstring(game:HttpGet('https://sirius.menu/rayfield'))()
-local Players, RunService, Lighting, Workspace, UIS = game:GetService("Players"), game:GetService("RunService"), game:GetService("Lighting"), game:GetService("Workspace"), game:GetService("UserInputService")
-local player = Players.LocalPlayer
-local char = player.Character or player.CharacterAdded:Wait()
-local humanoid = char:WaitForChild("Humanoid")
-local hrp = char:WaitForChild("HumanoidRootPart")
-
--- Utils
-local function rainbowParts(parts)
-    for _, p in pairs(parts) do
-        if p:IsA("BasePart") then
-            p.Color = Color3.fromHSV(tick()%10/10,1,1)
-        end
-    end
-end
-
--- Window
-local Window = Rayfield:CreateWindow({
-    Name="Dan Hub",
-    LoadingTitle="Rayfield Interface",
-    LoadingSubtitle="by Dan",
-    ConfigurationSaving={Enabled=false}
-})
-
--- Tabs
-local MainTab = Window:CreateTab("Main Features")
-
--- ===== Main Features =====
-MainTab:CreateSlider({Name="WalkSpeed",Range={16,500},Increment=1,CurrentValue=16,Callback=function(v) humanoid.WalkSpeed=v end})
-MainTab:CreateSlider({Name="JumpPower",Range={50,500},Increment=1,CurrentValue=50,Callback=function(v) humanoid.JumpPower=v end})
-MainTab:CreateButton({Name="Nuke (Client Side)",Callback=function()
-    local hrp=char:FindFirstChild("HumanoidRootPart")
-    if hrp then
-        local e=Instance.new("Explosion")
-        e.Position=hrp.Position;e.BlastRadius=500;e.BlastPressure=1e6;e.Parent=Workspace
-        Rayfield:Notify({Title="Nuke",Content="Nuke deployed!",Duration=3})
     end
 end)
